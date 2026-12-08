@@ -1,4 +1,5 @@
 
+
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
@@ -7,9 +8,7 @@
 <title>GanhePix</title>
 
 <style>
-* {
-  box-sizing: border-box;
-}
+* { box-sizing: border-box; }
 
 body {
   margin: 0;
@@ -24,6 +23,7 @@ header {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  gap: 10px;
 }
 
 .logo {
@@ -62,6 +62,23 @@ button {
   cursor: pointer;
 }
 
+button:disabled {
+  opacity: .5;
+  cursor: not-allowed;
+}
+
+input {
+  display: block;
+  width: 100%;
+  padding: 13px;
+  margin: 10px 0;
+  border: 1px solid #40516b;
+  border-radius: 9px;
+  background: #0c1220;
+  color: white;
+  font-size: 16px;
+}
+
 .task {
   display: flex;
   justify-content: space-between;
@@ -77,14 +94,31 @@ small {
   color: #b6c3d5;
 }
 
-h2 {
-  font-size: 19px;
-}
+h2 { font-size: 19px; }
 
 footer {
   text-align: center;
   color: #91a0b5;
   padding: 25px;
+}
+
+#mensagem {
+  color: #37e6a0;
+  overflow-wrap: anywhere;
+}
+
+#usuario {
+  color: #b6c3d5;
+  overflow-wrap: anywhere;
+  margin-bottom: 12px;
+}
+
+@media (max-width: 420px) {
+  header { padding: 18px 14px; }
+  .logo { font-size: 21px; }
+  main { padding: 14px; }
+  .task { align-items: flex-start; }
+  .task button { padding: 11px; }
 }
 </style>
 </head>
@@ -99,6 +133,45 @@ footer {
 <main>
 
 <div class="card">
+  <h2>👤 Minha conta</h2>
+
+  <div id="usuario">Você ainda não entrou.</div>
+
+  <form id="formConta">
+    <input
+      type="email"
+      id="email"
+      placeholder="Seu e-mail"
+      autocomplete="email"
+      required
+    >
+
+    <input
+      type="password"
+      id="senha"
+      placeholder="Sua senha (mínimo 6 caracteres)"
+      autocomplete="current-password"
+      minlength="6"
+      required
+    >
+
+    <button type="submit" id="btnEntrar">
+      Entrar
+    </button>
+
+    <button type="button" id="btnCadastrar">
+      Criar conta
+    </button>
+  </form>
+
+  <button id="btnSair" type="button" hidden>
+    Sair da conta
+  </button>
+
+  <p id="mensagem" aria-live="polite"></p>
+</div>
+
+<div class="card">
   <small>SEU SALDO</small>
   <div class="saldo" id="saldo">R$ 0,00</div>
   <small>Saldo demonstrativo</small>
@@ -106,7 +179,7 @@ footer {
 
 <div class="card">
   <h2>🎯 Ganhe recompensas</h2>
-  <p>Complete tarefas e acumule recompensas.</p>
+  <p>Complete tarefas de demonstração e acumule valores fictícios.</p>
 
   <div class="task">
     <div>
@@ -141,8 +214,8 @@ footer {
 
 <div class="card">
   <h2>💰 Carteira</h2>
-  <p>Seu saldo acumulado aparece aqui.</p>
-  <button onclick="alert('Esta é uma demonstração. Nenhum saque ou pagamento Pix está disponível.')">
+  <p>Seu saldo demonstrativo aparece aqui.</p>
+  <button onclick="alert('Demonstração: nenhum saque ou pagamento Pix está disponível.')">
     Solicitar saque (teste)
   </button>
 </div>
@@ -160,22 +233,80 @@ footer {
   GanhePix © 2026 · Versão demonstrativa
 </footer>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <script>
+const SUPABASE_URL = 'https://eeidvvipsymqqjindedg.supabase.co';
 
-// Recupera o saldo salvo
-let saldo = Number(localStorage.getItem('ganhepix_saldo')) || 0;
+const SUPABASE_KEY = 'sb_publishable_8mfuzBP3-qF57-Qabn-pmw_ieuMV367';
 
-// Recupera o histórico salvo
-let historico = JSON.parse(
-  localStorage.getItem('ganhepix_historico') || '[]'
+const cliente = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
 );
 
-// Formata valores em reais
+let saldo = 0;
+let historico = [];
+let usuarioAtual = null;
+
 function moeda(valor) {
   return 'R$ ' + valor.toFixed(2).replace('.', ',');
 }
 
-// Atualiza a tela
+function chavesDaConta() {
+  const id = usuarioAtual ? usuarioAtual.id : 'visitante';
+
+  return {
+    saldo: 'ganhepix_saldo_' + id,
+    historico: 'ganhepix_historico_' + id
+  };
+}
+
+function carregarCarteira() {
+  const chaves = chavesDaConta();
+
+  // Preserva o saldo antigo na primeira entrada
+  if (usuarioAtual &&
+      localStorage.getItem(chaves.saldo) === null &&
+      localStorage.getItem('ganhepix_saldo') !== null) {
+
+    localStorage.setItem(
+      chaves.saldo,
+      localStorage.getItem('ganhepix_saldo')
+    );
+
+    localStorage.setItem(
+      chaves.historico,
+      localStorage.getItem('ganhepix_historico') || '[]'
+    );
+  }
+
+  saldo = Number(localStorage.getItem(chaves.saldo)) || 0;
+
+  try {
+    historico = JSON.parse(
+      localStorage.getItem(chaves.historico) || '[]'
+    );
+
+    if (!Array.isArray(historico)) historico = [];
+  } catch {
+    historico = [];
+  }
+
+  atualizarTela();
+}
+
+function salvarCarteira() {
+  const chaves = chavesDaConta();
+
+  localStorage.setItem(chaves.saldo, String(saldo));
+
+  localStorage.setItem(
+    chaves.historico,
+    JSON.stringify(historico)
+  );
+}
+
 function atualizarTela() {
   document.getElementById('saldo').innerText = moeda(saldo);
 
@@ -189,12 +320,11 @@ function atualizarTela() {
 
   historico.forEach(item => {
     const p = document.createElement('p');
-    p.innerText = '✓ ' + item;
+    p.textContent = '✓ ' + item;
     area.appendChild(p);
   });
 }
 
-// Adiciona recompensa
 function ganhar(valor, nome) {
   saldo += valor;
 
@@ -202,19 +332,115 @@ function ganhar(valor, nome) {
     nome + ' — ' + moeda(valor)
   );
 
-  // Salva no navegador
-  localStorage.setItem('ganhepix_saldo', saldo);
-  localStorage.setItem(
-    'ganhepix_historico',
-    JSON.stringify(historico)
-  );
-
+  salvarCarteira();
   atualizarTela();
 }
 
-// Carrega os dados ao abrir
-atualizarTela();
+function mostrarMensagem(texto) {
+  document.getElementById('mensagem').textContent = texto;
+}
 
+function atualizarConta() {
+  const formulario = document.getElementById('formConta');
+  const botaoSair = document.getElementById('btnSair');
+  const usuario = document.getElementById('usuario');
+
+  if (usuarioAtual) {
+    usuario.textContent = 'Conectado: ' + usuarioAtual.email;
+    formulario.hidden = true;
+    botaoSair.hidden = false;
+  } else {
+    usuario.textContent = 'Você ainda não entrou.';
+    formulario.hidden = false;
+    botaoSair.hidden = true;
+  }
+}
+
+async function entrar() {
+  const email = document.getElementById('email').value.trim();
+  const senha = document.getElementById('senha').value;
+
+  mostrarMensagem('Entrando...');
+
+  const { error } = await cliente.auth.signInWithPassword({
+    email,
+    password: senha
+  });
+
+  if (error) {
+    mostrarMensagem('Erro ao entrar: ' + error.message);
+  }
+}
+
+async function cadastrar() {
+  const email = document.getElementById('email').value.trim();
+  const senha = document.getElementById('senha').value;
+
+  if (senha.length < 6) {
+    mostrarMensagem('A senha precisa ter pelo menos 6 caracteres.');
+    return;
+  }
+
+  mostrarMensagem('Criando sua conta...');
+
+  const { data, error } = await cliente.auth.signUp({
+    email,
+    password: senha
+  });
+
+  if (error) {
+    mostrarMensagem('Erro ao cadastrar: ' + error.message);
+    return;
+  }
+
+  if (!data.session) {
+    mostrarMensagem(
+      'Cadastro iniciado! Confira seu e-mail para confirmar a conta.'
+    );
+  } else {
+    mostrarMensagem('Conta criada com sucesso!');
+  }
+}
+
+document.getElementById('formConta').addEventListener(
+  'submit',
+  async function(event) {
+    event.preventDefault();
+    await entrar();
+  }
+);
+
+document.getElementById('btnCadastrar').addEventListener(
+  'click',
+  cadastrar
+);
+
+document.getElementById('btnSair').addEventListener(
+  'click',
+  async function() {
+    const { error } = await cliente.auth.signOut();
+
+    if (error) {
+      mostrarMensagem('Erro ao sair: ' + error.message);
+    } else {
+      mostrarMensagem('Você saiu da sua conta.');
+    }
+  }
+);
+
+cliente.auth.onAuthStateChange((evento, sessao) => {
+  usuarioAtual = sessao ? sessao.user : null;
+
+  atualizarConta();
+  carregarCarteira();
+
+  if (evento === 'SIGNED_IN') {
+    mostrarMensagem('Você entrou com sucesso!');
+  }
+});
+
+carregarCarteira();
+atualizarConta();
 </script>
 
 </body>
