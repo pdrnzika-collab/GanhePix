@@ -5,74 +5,217 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>GanhePix</title>
+
 <style>
-*{box-sizing:border-box}
-body{margin:0;background:#0c1220;color:white;font-family:Arial,sans-serif}
-header{padding:25px 20px;background:#121c30;display:flex;justify-content:space-between;align-items:center}
-.logo{font-size:25px;font-weight:bold;color:#37e6a0}
-main{max-width:650px;margin:auto;padding:22px}
-.card{background:#17243a;padding:22px;border-radius:18px;margin-bottom:18px}
-.saldo{font-size:34px;color:#37e6a0;font-weight:bold;margin:12px 0}
-button{background:#25d995;color:#092219;border:0;padding:13px 18px;border-radius:10px;font-weight:bold;cursor:pointer}
-.task{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:15px 0;padding:14px;background:#22324b;border-radius:12px}
-small{color:#b6c3d5}
-h2{font-size:19px}
-input{width:100%;padding:13px;margin:8px 0;border-radius:9px;border:0}
-footer{text-align:center;color:#91a0b5;padding:25px}
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: #0c1220;
+  color: white;
+  font-family: Arial, sans-serif;
+}
+
+header {
+  padding: 25px 20px;
+  background: #121c30;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.logo {
+  font-size: 25px;
+  font-weight: bold;
+  color: #37e6a0;
+}
+
+main {
+  max-width: 650px;
+  margin: auto;
+  padding: 22px;
+}
+
+.card {
+  background: #17243a;
+  padding: 22px;
+  border-radius: 18px;
+  margin-bottom: 18px;
+}
+
+.saldo {
+  font-size: 34px;
+  color: #37e6a0;
+  font-weight: bold;
+  margin: 12px 0;
+}
+
+button {
+  background: #25d995;
+  color: #092219;
+  border: 0;
+  padding: 13px 18px;
+  border-radius: 10px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.task {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin: 15px 0;
+  padding: 14px;
+  background: #22324b;
+  border-radius: 12px;
+}
+
+small {
+  color: #b6c3d5;
+}
+
+h2 {
+  font-size: 19px;
+}
+
+footer {
+  text-align: center;
+  color: #91a0b5;
+  padding: 25px;
+}
 </style>
 </head>
+
 <body>
+
 <header>
-<div class="logo">💎 GanhePix</div>
-<span>Minha conta</span>
+  <div class="logo">💎 GanhePix</div>
+  <span>Minha conta</span>
 </header>
+
 <main>
+
 <div class="card">
-<small>SEU SALDO</small>
-<div class="saldo" id="saldo">R$ 0,00</div>
-<small>Saldo demonstrativo</small>
+  <small>SEU SALDO</small>
+  <div class="saldo" id="saldo">R$ 0,00</div>
+  <small>Saldo demonstrativo</small>
 </div>
 
 <div class="card">
-<h2>🎯 Ganhe recompensas</h2>
-<p>Complete tarefas e acumule recompensas.</p>
-<div class="task">
-<div><b>Conhecer uma oferta</b><br><small>Recompensa: R$ 0,50</small></div>
-<button onclick="ganhar(0.50)">Participar</button>
-</div>
-<div class="task">
-<div><b>Assistir conteúdo demonstrativo</b><br><small>Recompensa: R$ 1,00</small></div>
-<button onclick="ganhar(1)">Participar</button>
-</div>
-<div class="task">
-<div><b>Responder pesquisa de teste</b><br><small>Recompensa: R$ 0,25</small></div>
-<button onclick="ganhar(0.25)">Participar</button>
-</div>
+  <h2>🎯 Ganhe recompensas</h2>
+  <p>Complete tarefas e acumule recompensas.</p>
+
+  <div class="task">
+    <div>
+      <b>Conhecer uma oferta</b><br>
+      <small>Recompensa: R$ 0,50</small>
+    </div>
+    <button onclick="ganhar(0.50, 'Conhecer uma oferta')">
+      Participar
+    </button>
+  </div>
+
+  <div class="task">
+    <div>
+      <b>Assistir conteúdo demonstrativo</b><br>
+      <small>Recompensa: R$ 1,00</small>
+    </div>
+    <button onclick="ganhar(1.00, 'Assistir conteúdo')">
+      Participar
+    </button>
+  </div>
+
+  <div class="task">
+    <div>
+      <b>Responder pesquisa de teste</b><br>
+      <small>Recompensa: R$ 0,25</small>
+    </div>
+    <button onclick="ganhar(0.25, 'Pesquisa de teste')">
+      Participar
+    </button>
+  </div>
 </div>
 
 <div class="card">
-<h2>💰 Carteira</h2>
-<p>Seu saldo acumulado aparece aqui.</p>
-<button onclick="alert('Esta é uma demonstração. Nenhum saque ou pagamento Pix está disponível.')">Solicitar saque (teste)</button>
+  <h2>💰 Carteira</h2>
+  <p>Seu saldo acumulado aparece aqui.</p>
+  <button onclick="alert('Esta é uma demonstração. Nenhum saque ou pagamento Pix está disponível.')">
+    Solicitar saque (teste)
+  </button>
 </div>
 
 <div class="card">
-<h2>📋 Histórico</h2>
-<div id="historico"><small>Nenhuma recompensa ainda.</small></div>
+  <h2>📋 Histórico</h2>
+  <div id="historico">
+    <small>Nenhuma recompensa ainda.</small>
+  </div>
 </div>
+
 </main>
-<footer>GanhePix © 2026 · Versão demonstrativa</footer>
+
+<footer>
+  GanhePix © 2026 · Versão demonstrativa
+</footer>
 
 <script>
-let saldo=0;
-function ganhar(valor){
-saldo+=valor;
-document.getElementById('saldo').innerText=
-'R$ '+saldo.toFixed(2).replace('.',',');
-let item=document.createElement('p');
-item.innerText='✓ Recompensa de R$ '+valor.toFixed(2).replace('.',',');
-document.getElementById('historico').prepend(item);
+
+// Recupera o saldo salvo
+let saldo = Number(localStorage.getItem('ganhepix_saldo')) || 0;
+
+// Recupera o histórico salvo
+let historico = JSON.parse(
+  localStorage.getItem('ganhepix_historico') || '[]'
+);
+
+// Formata valores em reais
+function moeda(valor) {
+  return 'R$ ' + valor.toFixed(2).replace('.', ',');
 }
+
+// Atualiza a tela
+function atualizarTela() {
+  document.getElementById('saldo').innerText = moeda(saldo);
+
+  const area = document.getElementById('historico');
+  area.innerHTML = '';
+
+  if (historico.length === 0) {
+    area.innerHTML = '<small>Nenhuma recompensa ainda.</small>';
+    return;
+  }
+
+  historico.forEach(item => {
+    const p = document.createElement('p');
+    p.innerText = '✓ ' + item;
+    area.appendChild(p);
+  });
+}
+
+// Adiciona recompensa
+function ganhar(valor, nome) {
+  saldo += valor;
+
+  historico.unshift(
+    nome + ' — ' + moeda(valor)
+  );
+
+  // Salva no navegador
+  localStorage.setItem('ganhepix_saldo', saldo);
+  localStorage.setItem(
+    'ganhepix_historico',
+    JSON.stringify(historico)
+  );
+
+  atualizarTela();
+}
+
+// Carrega os dados ao abrir
+atualizarTela();
+
 </script>
+
 </body>
 </html>
