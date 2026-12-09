@@ -5,7 +5,6 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>GanhePix</title>
-
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#0c1220;color:white;font-family:Arial,sans-serif}
@@ -16,11 +15,7 @@ main{max-width:650px;margin:auto;padding:22px}
 .saldo{font-size:34px;color:#37e6a0;font-weight:bold;margin:12px 0}
 button{background:#25d995;color:#092219;border:0;padding:13px 18px;border-radius:10px;font-weight:bold;cursor:pointer;margin:4px 0}
 button:disabled{opacity:.5;cursor:not-allowed}
-input,textarea,select{
-display:block;width:100%;padding:13px;margin:10px 0;
-border:1px solid #40516b;border-radius:9px;
-background:#0c1220;color:white;font-size:16px
-}
+input,textarea{display:block;width:100%;padding:13px;margin:10px 0;border:1px solid #40516b;border-radius:9px;background:#0c1220;color:white;font-size:16px}
 textarea{min-height:85px;resize:vertical}
 .task{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:15px 0;padding:14px;background:#22324b;border-radius:12px}
 small{color:#b6c3d5}
@@ -29,7 +24,7 @@ footer{text-align:center;color:#91a0b5;padding:25px}
 #mensagem,#statusAdmin,#mensagemTarefas{color:#37e6a0;overflow-wrap:anywhere}
 #usuario{color:#b6c3d5;overflow-wrap:anywhere;margin-bottom:12px}
 .admin-tag{display:inline-block;color:#37e6a0;background:#123c30;padding:7px 12px;border-radius:8px;margin-bottom:12px}
-.admin-tarefa{background:#22324b;padding:15px;border-radius:12px;margin:12px 0}
+.admin-tarefa{background:#22324b;padding:15px;border-radius:12px;margin:12px 0;overflow-wrap:anywhere}
 .acoes{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
 .btn-perigo{background:#ef6464;color:white}
 .btn-secundario{background:#40516b;color:white}
@@ -43,8 +38,8 @@ main{padding:14px}
 }
 </style>
 </head>
-
 <body>
+
 <header>
 <div class="logo">💎 GanhePix</div>
 <span>Minha conta</span>
@@ -142,7 +137,6 @@ main{padding:14px}
 <p id="mensagemTarefas" aria-live="polite"></p>
 
 <hr>
-
 <h3>📋 Tarefas cadastradas</h3>
 <button type="button" id="btnAtualizarTarefas">Atualizar lista</button>
 <div id="listaTarefas"><small>Carregando tarefas...</small></div>
@@ -307,7 +301,8 @@ lista.textContent='Carregando tarefas...';
 
 const {data,error}=await cliente
 .from('tarefas')
-.select('*');
+.select('*')
+.order('criado_em',{ascending:false});
 
 if(error){
 lista.textContent='Erro ao carregar tarefas: '+error.message;
@@ -327,16 +322,16 @@ const card=document.createElement('div');
 card.className='admin-tarefa';
 
 const nome=document.createElement('b');
-nome.textContent=tarefa.title||'Sem título';
+nome.textContent=tarefa['título']||'Sem título';
 
 const descricao=document.createElement('p');
-descricao.textContent=tarefa.description||'Sem descrição';
+descricao.textContent=tarefa['descrição']||'Sem descrição';
 
 const detalhes=document.createElement('small');
 detalhes.textContent=
-'Categoria: '+(tarefa.category||'Não informada')+
-' | Recompensa: '+moeda(Number(tarefa.reward_cents||0)/100)+
-' | '+(tarefa.is_active?'Ativa':'Inativa');
+'Categoria: '+(tarefa['categoria']||'Não informada')+
+' | Recompensa: '+moeda(Number(tarefa['recompensa_centavos']||0)/100)+
+' | '+(tarefa['ativa']?'Ativa':'Inativa');
 
 card.append(nome,descricao,detalhes);
 
@@ -349,7 +344,7 @@ editar.addEventListener('click',()=>editarTarefa(tarefa));
 
 const ativar=document.createElement('button');
 ativar.className='btn-secundario';
-ativar.textContent=tarefa.is_active?'Desativar':'Ativar';
+ativar.textContent=tarefa['ativa']?'Desativar':'Ativar';
 ativar.addEventListener('click',()=>alternarTarefa(tarefa));
 
 const excluir=document.createElement('button');
@@ -372,11 +367,11 @@ document.getElementById('btnCancelarEdicao').hidden=true;
 
 function editarTarefa(tarefa){
 document.getElementById('tarefaId').value=tarefa.id;
-document.getElementById('tituloTarefa').value=tarefa.title||'';
-document.getElementById('descricaoTarefa').value=tarefa.description||'';
-document.getElementById('categoriaTarefa').value=tarefa.category||'';
-document.getElementById('recompensaTarefa').value=(Number(tarefa.reward_cents||0)/100).toFixed(2);
-document.getElementById('linkTarefa').value=tarefa.link||'';
+document.getElementById('tituloTarefa').value=tarefa['título']||'';
+document.getElementById('descricaoTarefa').value=tarefa['descrição']||'';
+document.getElementById('categoriaTarefa').value=tarefa['categoria']||'';
+document.getElementById('recompensaTarefa').value=(Number(tarefa['recompensa_centavos']||0)/100).toFixed(2);
+document.getElementById('linkTarefa').value=tarefa['URL_destino']||'';
 document.getElementById('btnSalvarTarefa').textContent='Salvar alterações';
 document.getElementById('btnCancelarEdicao').hidden=false;
 document.getElementById('tituloTarefa').scrollIntoView({behavior:'smooth',block:'center'});
@@ -413,11 +408,11 @@ return;
 }
 
 const registro={
-title:titulo,
-description:descricao,
-category:categoria,
-reward_cents:Math.round(valor*100),
-link:link||null
+'título':titulo,
+'descrição':descricao||null,
+'categoria':categoria||null,
+'recompensa_centavos':Math.round(valor*100),
+'URL_destino':link||null
 };
 
 const mensagem=document.getElementById('mensagemTarefas');
@@ -430,10 +425,15 @@ try{
 let resultado;
 
 if(id){
-resultado=await cliente.from('tarefas').update(registro).eq('id',id);
+resultado=await cliente
+.from('tarefas')
+.update(registro)
+.eq('id',id);
 }else{
-registro.is_active=true;
-resultado=await cliente.from('tarefas').insert(registro);
+registro['ativa']=true;
+resultado=await cliente
+.from('tarefas')
+.insert(registro);
 }
 
 if(resultado.error)throw resultado.error;
@@ -455,11 +455,12 @@ if(!administradorAutorizado)return;
 
 const {error}=await cliente
 .from('tarefas')
-.update({is_active:!tarefa.is_active})
+.update({'ativa':!tarefa['ativa']})
 .eq('id',tarefa.id);
 
 if(error){
 document.getElementById('mensagemTarefas').textContent='Erro ao alterar tarefa: '+error.message;
+console.error(error);
 return;
 }
 
@@ -479,6 +480,7 @@ const {error}=await cliente
 
 if(error){
 document.getElementById('mensagemTarefas').textContent='Erro ao excluir: '+error.message;
+console.error(error);
 return;
 }
 
@@ -544,13 +546,12 @@ mostrarMensagem('Você saiu da sua conta.');
 });
 
 document.getElementById('formTarefa').addEventListener('submit',salvarTarefa);
-
 document.getElementById('btnCancelarEdicao').addEventListener('click',limparFormularioTarefa);
-
 document.getElementById('btnAtualizarTarefas').addEventListener('click',carregarTarefas);
 
 cliente.auth.onAuthStateChange((evento,sessao)=>{
 usuarioAtual=sessao?sessao.user:null;
+administradorAutorizado=false;
 atualizarConta();
 carregarCarteira();
 
