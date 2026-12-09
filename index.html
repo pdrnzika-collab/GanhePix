@@ -5,6 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>GanhePix</title>
+
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#0c1220;color:white;font-family:Arial,sans-serif}
@@ -15,14 +16,24 @@ main{max-width:650px;margin:auto;padding:22px}
 .saldo{font-size:34px;color:#37e6a0;font-weight:bold;margin:12px 0}
 button{background:#25d995;color:#092219;border:0;padding:13px 18px;border-radius:10px;font-weight:bold;cursor:pointer;margin:4px 0}
 button:disabled{opacity:.5;cursor:not-allowed}
-input{display:block;width:100%;padding:13px;margin:10px 0;border:1px solid #40516b;border-radius:9px;background:#0c1220;color:white;font-size:16px}
+input,textarea,select{
+display:block;width:100%;padding:13px;margin:10px 0;
+border:1px solid #40516b;border-radius:9px;
+background:#0c1220;color:white;font-size:16px
+}
+textarea{min-height:85px;resize:vertical}
 .task{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:15px 0;padding:14px;background:#22324b;border-radius:12px}
 small{color:#b6c3d5}
 h2{font-size:19px}
 footer{text-align:center;color:#91a0b5;padding:25px}
-#mensagem,#statusAdmin{color:#37e6a0;overflow-wrap:anywhere}
+#mensagem,#statusAdmin,#mensagemTarefas{color:#37e6a0;overflow-wrap:anywhere}
 #usuario{color:#b6c3d5;overflow-wrap:anywhere;margin-bottom:12px}
 .admin-tag{display:inline-block;color:#37e6a0;background:#123c30;padding:7px 12px;border-radius:8px;margin-bottom:12px}
+.admin-tarefa{background:#22324b;padding:15px;border-radius:12px;margin:12px 0}
+.acoes{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.btn-perigo{background:#ef6464;color:white}
+.btn-secundario{background:#40516b;color:white}
+[hidden]{display:none!important}
 @media(max-width:420px){
 header{padding:18px 14px}
 .logo{font-size:21px}
@@ -32,8 +43,8 @@ main{padding:14px}
 }
 </style>
 </head>
-<body>
 
+<body>
 <header>
 <div class="logo">💎 GanhePix</div>
 <span>Minha conta</span>
@@ -102,12 +113,45 @@ main{padding:14px}
 <h3>Painel de controle</h3>
 <p>Bem-vindo à administração do GanhePix.</p>
 
-<div class="task">
-<div><b>Gerenciamento de tarefas</b><br><small>Próxima etapa de desenvolvimento</small></div>
+<div class="card">
+<h2>🎯 Gerenciamento de tarefas</h2>
+<p>Cadastre e controle as tarefas da plataforma.</p>
+
+<form id="formTarefa">
+<input type="hidden" id="tarefaId">
+
+<label for="tituloTarefa">Nome da tarefa</label>
+<input id="tituloTarefa" maxlength="100" placeholder="Ex.: Assistir a um vídeo" required>
+
+<label for="descricaoTarefa">Descrição</label>
+<textarea id="descricaoTarefa" maxlength="500" placeholder="Descreva o que o usuário precisa fazer"></textarea>
+
+<label for="categoriaTarefa">Categoria</label>
+<input id="categoriaTarefa" maxlength="60" placeholder="Ex.: Vídeo, pesquisa, oferta">
+
+<label for="recompensaTarefa">Recompensa em reais</label>
+<input id="recompensaTarefa" type="number" min="0.01" max="1000" step="0.01" placeholder="Ex.: 0,50" required>
+
+<label for="linkTarefa">Link da tarefa (opcional)</label>
+<input id="linkTarefa" type="url" maxlength="1000" placeholder="https://...">
+
+<button type="submit" id="btnSalvarTarefa">Cadastrar tarefa</button>
+<button type="button" id="btnCancelarEdicao" class="btn-secundario" hidden>Cancelar edição</button>
+</form>
+
+<p id="mensagemTarefas" aria-live="polite"></p>
+
+<hr>
+
+<h3>📋 Tarefas cadastradas</h3>
+<button type="button" id="btnAtualizarTarefas">Atualizar lista</button>
+<div id="listaTarefas"><small>Carregando tarefas...</small></div>
 </div>
+
 <div class="task">
 <div><b>Gerenciamento de usuários</b><br><small>Próxima etapa de desenvolvimento</small></div>
 </div>
+
 <div class="task">
 <div><b>Controle de pagamentos</b><br><small>Próxima etapa de desenvolvimento</small></div>
 </div>
@@ -129,9 +173,10 @@ const cliente=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 let saldo=0;
 let historico=[];
 let usuarioAtual=null;
+let administradorAutorizado=false;
 
 function moeda(valor){
-return 'R$ '+valor.toFixed(2).replace('.',',');
+return 'R$ '+Number(valor).toFixed(2).replace('.',',');
 }
 
 function chavesDaConta(){
@@ -219,6 +264,7 @@ const status=document.getElementById('statusAdmin');
 
 area.hidden=true;
 painel.hidden=true;
+administradorAutorizado=false;
 
 if(!usuarioAtual)return;
 
@@ -239,8 +285,10 @@ return;
 }
 
 if(data===true){
+administradorAutorizado=true;
 status.textContent='Acesso autorizado!';
 painel.hidden=false;
+await carregarTarefas();
 }else{
 status.textContent='Esta conta não possui acesso administrativo.';
 }
@@ -248,6 +296,194 @@ status.textContent='Esta conta não possui acesso administrativo.';
 status.textContent='Erro ao verificar permissões. Tente novamente.';
 console.error(erro);
 }
+}
+
+async function carregarTarefas(){
+const lista=document.getElementById('listaTarefas');
+
+if(!administradorAutorizado || !usuarioAtual)return;
+
+lista.textContent='Carregando tarefas...';
+
+const {data,error}=await cliente
+.from('tarefas')
+.select('*');
+
+if(error){
+lista.textContent='Erro ao carregar tarefas: '+error.message;
+console.error(error);
+return;
+}
+
+lista.innerHTML='';
+
+if(!data || data.length===0){
+lista.innerHTML='<small>Nenhuma tarefa cadastrada ainda.</small>';
+return;
+}
+
+data.forEach(tarefa=>{
+const card=document.createElement('div');
+card.className='admin-tarefa';
+
+const nome=document.createElement('b');
+nome.textContent=tarefa.title||'Sem título';
+
+const descricao=document.createElement('p');
+descricao.textContent=tarefa.description||'Sem descrição';
+
+const detalhes=document.createElement('small');
+detalhes.textContent=
+'Categoria: '+(tarefa.category||'Não informada')+
+' | Recompensa: '+moeda(Number(tarefa.reward_cents||0)/100)+
+' | '+(tarefa.is_active?'Ativa':'Inativa');
+
+card.append(nome,descricao,detalhes);
+
+const acoes=document.createElement('div');
+acoes.className='acoes';
+
+const editar=document.createElement('button');
+editar.textContent='Editar';
+editar.addEventListener('click',()=>editarTarefa(tarefa));
+
+const ativar=document.createElement('button');
+ativar.className='btn-secundario';
+ativar.textContent=tarefa.is_active?'Desativar':'Ativar';
+ativar.addEventListener('click',()=>alternarTarefa(tarefa));
+
+const excluir=document.createElement('button');
+excluir.className='btn-perigo';
+excluir.textContent='Excluir';
+excluir.addEventListener('click',()=>excluirTarefa(tarefa.id));
+
+acoes.append(editar,ativar,excluir);
+card.appendChild(acoes);
+lista.appendChild(card);
+});
+}
+
+function limparFormularioTarefa(){
+document.getElementById('formTarefa').reset();
+document.getElementById('tarefaId').value='';
+document.getElementById('btnSalvarTarefa').textContent='Cadastrar tarefa';
+document.getElementById('btnCancelarEdicao').hidden=true;
+}
+
+function editarTarefa(tarefa){
+document.getElementById('tarefaId').value=tarefa.id;
+document.getElementById('tituloTarefa').value=tarefa.title||'';
+document.getElementById('descricaoTarefa').value=tarefa.description||'';
+document.getElementById('categoriaTarefa').value=tarefa.category||'';
+document.getElementById('recompensaTarefa').value=(Number(tarefa.reward_cents||0)/100).toFixed(2);
+document.getElementById('linkTarefa').value=tarefa.link||'';
+document.getElementById('btnSalvarTarefa').textContent='Salvar alterações';
+document.getElementById('btnCancelarEdicao').hidden=false;
+document.getElementById('tituloTarefa').scrollIntoView({behavior:'smooth',block:'center'});
+}
+
+async function salvarTarefa(event){
+event.preventDefault();
+
+if(!administradorAutorizado || !usuarioAtual){
+document.getElementById('mensagemTarefas').textContent='Acesso administrativo necessário.';
+return;
+}
+
+const id=document.getElementById('tarefaId').value;
+const titulo=document.getElementById('tituloTarefa').value.trim();
+const descricao=document.getElementById('descricaoTarefa').value.trim();
+const categoria=document.getElementById('categoriaTarefa').value.trim();
+const valor=Number(document.getElementById('recompensaTarefa').value);
+const link=document.getElementById('linkTarefa').value.trim();
+
+if(!titulo || !Number.isFinite(valor) || valor<=0 || valor>1000){
+document.getElementById('mensagemTarefas').textContent='Confira o nome e o valor da recompensa.';
+return;
+}
+
+if(link){
+try{
+const url=new URL(link);
+if(!['http:','https:'].includes(url.protocol))throw new Error();
+}catch{
+document.getElementById('mensagemTarefas').textContent='Digite um link válido começando com https://';
+return;
+}
+}
+
+const registro={
+title:titulo,
+description:descricao,
+category:categoria,
+reward_cents:Math.round(valor*100),
+link:link||null
+};
+
+const mensagem=document.getElementById('mensagemTarefas');
+const botao=document.getElementById('btnSalvarTarefa');
+
+botao.disabled=true;
+mensagem.textContent='Salvando tarefa...';
+
+try{
+let resultado;
+
+if(id){
+resultado=await cliente.from('tarefas').update(registro).eq('id',id);
+}else{
+registro.is_active=true;
+resultado=await cliente.from('tarefas').insert(registro);
+}
+
+if(resultado.error)throw resultado.error;
+
+mensagem.textContent=id?'Tarefa atualizada com sucesso!':'Tarefa cadastrada com sucesso!';
+limparFormularioTarefa();
+await carregarTarefas();
+
+}catch(erro){
+mensagem.textContent='Não foi possível salvar: '+erro.message;
+console.error(erro);
+}finally{
+botao.disabled=false;
+}
+}
+
+async function alternarTarefa(tarefa){
+if(!administradorAutorizado)return;
+
+const {error}=await cliente
+.from('tarefas')
+.update({is_active:!tarefa.is_active})
+.eq('id',tarefa.id);
+
+if(error){
+document.getElementById('mensagemTarefas').textContent='Erro ao alterar tarefa: '+error.message;
+return;
+}
+
+document.getElementById('mensagemTarefas').textContent='Status da tarefa atualizado!';
+await carregarTarefas();
+}
+
+async function excluirTarefa(id){
+if(!administradorAutorizado)return;
+
+if(!confirm('Tem certeza de que deseja excluir esta tarefa?'))return;
+
+const {error}=await cliente
+.from('tarefas')
+.delete()
+.eq('id',id);
+
+if(error){
+document.getElementById('mensagemTarefas').textContent='Erro ao excluir: '+error.message;
+return;
+}
+
+document.getElementById('mensagemTarefas').textContent='Tarefa excluída!';
+await carregarTarefas();
 }
 
 async function entrar(){
@@ -306,6 +542,12 @@ mostrarMensagem('Erro ao sair: '+error.message);
 mostrarMensagem('Você saiu da sua conta.');
 }
 });
+
+document.getElementById('formTarefa').addEventListener('submit',salvarTarefa);
+
+document.getElementById('btnCancelarEdicao').addEventListener('click',limparFormularioTarefa);
+
+document.getElementById('btnAtualizarTarefas').addEventListener('click',carregarTarefas);
 
 cliente.auth.onAuthStateChange((evento,sessao)=>{
 usuarioAtual=sessao?sessao.user:null;
