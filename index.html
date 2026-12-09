@@ -1,446 +1,340 @@
 
-
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>GanhePix</title>
-
 <style>
-* { box-sizing: border-box; }
-
-body {
-  margin: 0;
-  background: #0c1220;
-  color: white;
-  font-family: Arial, sans-serif;
-}
-
-header {
-  padding: 25px 20px;
-  background: #121c30;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 10px;
-}
-
-.logo {
-  font-size: 25px;
-  font-weight: bold;
-  color: #37e6a0;
-}
-
-main {
-  max-width: 650px;
-  margin: auto;
-  padding: 22px;
-}
-
-.card {
-  background: #17243a;
-  padding: 22px;
-  border-radius: 18px;
-  margin-bottom: 18px;
-}
-
-.saldo {
-  font-size: 34px;
-  color: #37e6a0;
-  font-weight: bold;
-  margin: 12px 0;
-}
-
-button {
-  background: #25d995;
-  color: #092219;
-  border: 0;
-  padding: 13px 18px;
-  border-radius: 10px;
-  font-weight: bold;
-  cursor: pointer;
-}
-
-button:disabled {
-  opacity: .5;
-  cursor: not-allowed;
-}
-
-input {
-  display: block;
-  width: 100%;
-  padding: 13px;
-  margin: 10px 0;
-  border: 1px solid #40516b;
-  border-radius: 9px;
-  background: #0c1220;
-  color: white;
-  font-size: 16px;
-}
-
-.task {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 10px;
-  margin: 15px 0;
-  padding: 14px;
-  background: #22324b;
-  border-radius: 12px;
-}
-
-small {
-  color: #b6c3d5;
-}
-
-h2 { font-size: 19px; }
-
-footer {
-  text-align: center;
-  color: #91a0b5;
-  padding: 25px;
-}
-
-#mensagem {
-  color: #37e6a0;
-  overflow-wrap: anywhere;
-}
-
-#usuario {
-  color: #b6c3d5;
-  overflow-wrap: anywhere;
-  margin-bottom: 12px;
-}
-
-@media (max-width: 420px) {
-  header { padding: 18px 14px; }
-  .logo { font-size: 21px; }
-  main { padding: 14px; }
-  .task { align-items: flex-start; }
-  .task button { padding: 11px; }
+*{box-sizing:border-box}
+body{margin:0;background:#0c1220;color:white;font-family:Arial,sans-serif}
+header{padding:25px 20px;background:#121c30;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.logo{font-size:25px;font-weight:bold;color:#37e6a0}
+main{max-width:650px;margin:auto;padding:22px}
+.card{background:#17243a;padding:22px;border-radius:18px;margin-bottom:18px}
+.saldo{font-size:34px;color:#37e6a0;font-weight:bold;margin:12px 0}
+button{background:#25d995;color:#092219;border:0;padding:13px 18px;border-radius:10px;font-weight:bold;cursor:pointer;margin:4px 0}
+button:disabled{opacity:.5;cursor:not-allowed}
+input{display:block;width:100%;padding:13px;margin:10px 0;border:1px solid #40516b;border-radius:9px;background:#0c1220;color:white;font-size:16px}
+.task{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:15px 0;padding:14px;background:#22324b;border-radius:12px}
+small{color:#b6c3d5}
+h2{font-size:19px}
+footer{text-align:center;color:#91a0b5;padding:25px}
+#mensagem,#statusAdmin{color:#37e6a0;overflow-wrap:anywhere}
+#usuario{color:#b6c3d5;overflow-wrap:anywhere;margin-bottom:12px}
+.admin-tag{display:inline-block;color:#37e6a0;background:#123c30;padding:7px 12px;border-radius:8px;margin-bottom:12px}
+@media(max-width:420px){
+header{padding:18px 14px}
+.logo{font-size:21px}
+main{padding:14px}
+.task{align-items:flex-start}
+.task button{padding:11px}
 }
 </style>
 </head>
-
 <body>
 
 <header>
-  <div class="logo">💎 GanhePix</div>
-  <span>Minha conta</span>
+<div class="logo">💎 GanhePix</div>
+<span>Minha conta</span>
 </header>
 
 <main>
 
 <div class="card">
-  <h2>👤 Minha conta</h2>
+<h2>👤 Minha conta</h2>
+<div id="usuario">Você ainda não entrou.</div>
 
-  <div id="usuario">Você ainda não entrou.</div>
+<form id="formConta">
+<input type="email" id="email" placeholder="Seu e-mail" autocomplete="email" required>
+<input type="password" id="senha" placeholder="Sua senha (mínimo 6 caracteres)" autocomplete="current-password" minlength="6" required>
+<button type="submit">Entrar</button>
+<button type="button" id="btnCadastrar">Criar conta</button>
+</form>
 
-  <form id="formConta">
-    <input
-      type="email"
-      id="email"
-      placeholder="Seu e-mail"
-      autocomplete="email"
-      required
-    >
-
-    <input
-      type="password"
-      id="senha"
-      placeholder="Sua senha (mínimo 6 caracteres)"
-      autocomplete="current-password"
-      minlength="6"
-      required
-    >
-
-    <button type="submit" id="btnEntrar">
-      Entrar
-    </button>
-
-    <button type="button" id="btnCadastrar">
-      Criar conta
-    </button>
-  </form>
-
-  <button id="btnSair" type="button" hidden>
-    Sair da conta
-  </button>
-
-  <p id="mensagem" aria-live="polite"></p>
+<button id="btnSair" type="button" hidden>Sair da conta</button>
+<p id="mensagem" aria-live="polite"></p>
 </div>
 
 <div class="card">
-  <small>SEU SALDO</small>
-  <div class="saldo" id="saldo">R$ 0,00</div>
-  <small>Saldo demonstrativo</small>
+<small>SEU SALDO</small>
+<div class="saldo" id="saldo">R$ 0,00</div>
+<small>Saldo demonstrativo</small>
 </div>
 
 <div class="card">
-  <h2>🎯 Ganhe recompensas</h2>
-  <p>Complete tarefas de demonstração e acumule valores fictícios.</p>
+<h2>🎯 Ganhe recompensas</h2>
+<p>Complete tarefas de demonstração e acumule valores fictícios.</p>
 
-  <div class="task">
-    <div>
-      <b>Conhecer uma oferta</b><br>
-      <small>Recompensa: R$ 0,50</small>
-    </div>
-    <button onclick="ganhar(0.50, 'Conhecer uma oferta')">
-      Participar
-    </button>
-  </div>
+<div class="task">
+<div><b>Conhecer uma oferta</b><br><small>Recompensa: R$ 0,50</small></div>
+<button onclick="ganhar(0.50,'Conhecer uma oferta')">Participar</button>
+</div>
 
-  <div class="task">
-    <div>
-      <b>Assistir conteúdo demonstrativo</b><br>
-      <small>Recompensa: R$ 1,00</small>
-    </div>
-    <button onclick="ganhar(1.00, 'Assistir conteúdo')">
-      Participar
-    </button>
-  </div>
+<div class="task">
+<div><b>Assistir conteúdo demonstrativo</b><br><small>Recompensa: R$ 1,00</small></div>
+<button onclick="ganhar(1.00,'Assistir conteúdo')">Participar</button>
+</div>
 
-  <div class="task">
-    <div>
-      <b>Responder pesquisa de teste</b><br>
-      <small>Recompensa: R$ 0,25</small>
-    </div>
-    <button onclick="ganhar(0.25, 'Pesquisa de teste')">
-      Participar
-    </button>
-  </div>
+<div class="task">
+<div><b>Responder pesquisa de teste</b><br><small>Recompensa: R$ 0,25</small></div>
+<button onclick="ganhar(0.25,'Pesquisa de teste')">Participar</button>
+</div>
 </div>
 
 <div class="card">
-  <h2>💰 Carteira</h2>
-  <p>Seu saldo demonstrativo aparece aqui.</p>
-  <button onclick="alert('Demonstração: nenhum saque ou pagamento Pix está disponível.')">
-    Solicitar saque (teste)
-  </button>
+<h2>💰 Carteira</h2>
+<p>Seu saldo demonstrativo aparece aqui.</p>
+<button onclick="alert('Demonstração: nenhum saque ou pagamento Pix está disponível.')">Solicitar saque (teste)</button>
 </div>
 
 <div class="card">
-  <h2>📋 Histórico</h2>
-  <div id="historico">
-    <small>Nenhuma recompensa ainda.</small>
-  </div>
+<h2>📋 Histórico</h2>
+<div id="historico"><small>Nenhuma recompensa ainda.</small></div>
+</div>
+
+<div class="card" id="areaAdmin" hidden>
+<h2>💎 Administração GanhePix</h2>
+<p id="statusAdmin" aria-live="polite">Verificando acesso administrativo...</p>
+
+<div id="painelAdmin" hidden>
+<div class="admin-tag">✓ Administrador autorizado</div>
+<h3>Painel de controle</h3>
+<p>Bem-vindo à administração do GanhePix.</p>
+
+<div class="task">
+<div><b>Gerenciamento de tarefas</b><br><small>Próxima etapa de desenvolvimento</small></div>
+</div>
+<div class="task">
+<div><b>Gerenciamento de usuários</b><br><small>Próxima etapa de desenvolvimento</small></div>
+</div>
+<div class="task">
+<div><b>Controle de pagamentos</b><br><small>Próxima etapa de desenvolvimento</small></div>
+</div>
+</div>
 </div>
 
 </main>
 
-<footer>
-  GanhePix © 2026 · Versão demonstrativa
-</footer>
+<footer>GanhePix © 2026 · Versão demonstrativa</footer>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <script>
-const SUPABASE_URL = 'https://eeidvvipsymqqjindedg.supabase.co';
+const SUPABASE_URL='https://eeidvvipsymqqjindedg.supabase.co';
+const SUPABASE_KEY='sb_publishable_8mfuzBP3-qF57-Qabn-pmw_ieuMV367';
 
-const SUPABASE_KEY = 'sb_publishable_8mfuzBP3-qF57-Qabn-pmw_ieuMV367';
+const cliente=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 
-const cliente = window.supabase.createClient(
-  SUPABASE_URL,
-  SUPABASE_KEY
-);
+let saldo=0;
+let historico=[];
+let usuarioAtual=null;
 
-let saldo = 0;
-let historico = [];
-let usuarioAtual = null;
-
-function moeda(valor) {
-  return 'R$ ' + valor.toFixed(2).replace('.', ',');
+function moeda(valor){
+return 'R$ '+valor.toFixed(2).replace('.',',');
 }
 
-function chavesDaConta() {
-  const id = usuarioAtual ? usuarioAtual.id : 'visitante';
-
-  return {
-    saldo: 'ganhepix_saldo_' + id,
-    historico: 'ganhepix_historico_' + id
-  };
+function chavesDaConta(){
+const id=usuarioAtual?usuarioAtual.id:'visitante';
+return {
+saldo:'ganhepix_saldo_'+id,
+historico:'ganhepix_historico_'+id
+};
 }
 
-function carregarCarteira() {
-  const chaves = chavesDaConta();
+function carregarCarteira(){
+const chaves=chavesDaConta();
 
-  // Preserva o saldo antigo na primeira entrada
-  if (usuarioAtual &&
-      localStorage.getItem(chaves.saldo) === null &&
-      localStorage.getItem('ganhepix_saldo') !== null) {
-
-    localStorage.setItem(
-      chaves.saldo,
-      localStorage.getItem('ganhepix_saldo')
-    );
-
-    localStorage.setItem(
-      chaves.historico,
-      localStorage.getItem('ganhepix_historico') || '[]'
-    );
-  }
-
-  saldo = Number(localStorage.getItem(chaves.saldo)) || 0;
-
-  try {
-    historico = JSON.parse(
-      localStorage.getItem(chaves.historico) || '[]'
-    );
-
-    if (!Array.isArray(historico)) historico = [];
-  } catch {
-    historico = [];
-  }
-
-  atualizarTela();
+if(usuarioAtual && localStorage.getItem(chaves.saldo)===null && localStorage.getItem('ganhepix_saldo')!==null){
+localStorage.setItem(chaves.saldo,localStorage.getItem('ganhepix_saldo'));
+localStorage.setItem(chaves.historico,localStorage.getItem('ganhepix_historico')||'[]');
 }
 
-function salvarCarteira() {
-  const chaves = chavesDaConta();
+saldo=Number(localStorage.getItem(chaves.saldo))||0;
 
-  localStorage.setItem(chaves.saldo, String(saldo));
-
-  localStorage.setItem(
-    chaves.historico,
-    JSON.stringify(historico)
-  );
+try{
+historico=JSON.parse(localStorage.getItem(chaves.historico)||'[]');
+if(!Array.isArray(historico))historico=[];
+}catch{
+historico=[];
 }
 
-function atualizarTela() {
-  document.getElementById('saldo').innerText = moeda(saldo);
-
-  const area = document.getElementById('historico');
-  area.innerHTML = '';
-
-  if (historico.length === 0) {
-    area.innerHTML = '<small>Nenhuma recompensa ainda.</small>';
-    return;
-  }
-
-  historico.forEach(item => {
-    const p = document.createElement('p');
-    p.textContent = '✓ ' + item;
-    area.appendChild(p);
-  });
+atualizarTela();
 }
 
-function ganhar(valor, nome) {
-  saldo += valor;
-
-  historico.unshift(
-    nome + ' — ' + moeda(valor)
-  );
-
-  salvarCarteira();
-  atualizarTela();
+function salvarCarteira(){
+const chaves=chavesDaConta();
+localStorage.setItem(chaves.saldo,String(saldo));
+localStorage.setItem(chaves.historico,JSON.stringify(historico));
 }
 
-function mostrarMensagem(texto) {
-  document.getElementById('mensagem').textContent = texto;
+function atualizarTela(){
+document.getElementById('saldo').innerText=moeda(saldo);
+const area=document.getElementById('historico');
+area.innerHTML='';
+
+if(historico.length===0){
+area.innerHTML='<small>Nenhuma recompensa ainda.</small>';
+return;
 }
 
-function atualizarConta() {
-  const formulario = document.getElementById('formConta');
-  const botaoSair = document.getElementById('btnSair');
-  const usuario = document.getElementById('usuario');
-
-  if (usuarioAtual) {
-    usuario.textContent = 'Conectado: ' + usuarioAtual.email;
-    formulario.hidden = true;
-    botaoSair.hidden = false;
-  } else {
-    usuario.textContent = 'Você ainda não entrou.';
-    formulario.hidden = false;
-    botaoSair.hidden = true;
-  }
+historico.forEach(item=>{
+const p=document.createElement('p');
+p.textContent='✓ '+item;
+area.appendChild(p);
+});
 }
 
-async function entrar() {
-  const email = document.getElementById('email').value.trim();
-  const senha = document.getElementById('senha').value;
-
-  mostrarMensagem('Entrando...');
-
-  const { error } = await cliente.auth.signInWithPassword({
-    email,
-    password: senha
-  });
-
-  if (error) {
-    mostrarMensagem('Erro ao entrar: ' + error.message);
-  }
+function ganhar(valor,nome){
+saldo+=valor;
+historico.unshift(nome+' — '+moeda(valor));
+salvarCarteira();
+atualizarTela();
 }
 
-async function cadastrar() {
-  const email = document.getElementById('email').value.trim();
-  const senha = document.getElementById('senha').value;
-
-  if (senha.length < 6) {
-    mostrarMensagem('A senha precisa ter pelo menos 6 caracteres.');
-    return;
-  }
-
-  mostrarMensagem('Criando sua conta...');
-
-  const { data, error } = await cliente.auth.signUp({
-    email,
-    password: senha
-  });
-
-  if (error) {
-    mostrarMensagem('Erro ao cadastrar: ' + error.message);
-    return;
-  }
-
-  if (!data.session) {
-    mostrarMensagem(
-      'Cadastro iniciado! Confira seu e-mail para confirmar a conta.'
-    );
-  } else {
-    mostrarMensagem('Conta criada com sucesso!');
-  }
+function mostrarMensagem(texto){
+document.getElementById('mensagem').textContent=texto;
 }
 
-document.getElementById('formConta').addEventListener(
-  'submit',
-  async function(event) {
-    event.preventDefault();
-    await entrar();
-  }
-);
+function atualizarConta(){
+const formulario=document.getElementById('formConta');
+const botaoSair=document.getElementById('btnSair');
+const usuario=document.getElementById('usuario');
 
-document.getElementById('btnCadastrar').addEventListener(
-  'click',
-  cadastrar
-);
+if(usuarioAtual){
+usuario.textContent='Conectado: '+usuarioAtual.email;
+formulario.hidden=true;
+botaoSair.hidden=false;
+}else{
+usuario.textContent='Você ainda não entrou.';
+formulario.hidden=false;
+botaoSair.hidden=true;
+}
+}
 
-document.getElementById('btnSair').addEventListener(
-  'click',
-  async function() {
-    const { error } = await cliente.auth.signOut();
+async function verificarAdministrador(){
+const area=document.getElementById('areaAdmin');
+const painel=document.getElementById('painelAdmin');
+const status=document.getElementById('statusAdmin');
 
-    if (error) {
-      mostrarMensagem('Erro ao sair: ' + error.message);
-    } else {
-      mostrarMensagem('Você saiu da sua conta.');
-    }
-  }
-);
+area.hidden=true;
+painel.hidden=true;
 
-cliente.auth.onAuthStateChange((evento, sessao) => {
-  usuarioAtual = sessao ? sessao.user : null;
+if(!usuarioAtual)return;
 
-  atualizarConta();
-  carregarCarteira();
+area.hidden=false;
+status.textContent='Verificando permissões...';
 
-  if (evento === 'SIGNED_IN') {
-    mostrarMensagem('Você entrou com sucesso!');
-  }
+const idVerificado=usuarioAtual.id;
+
+try{
+const {data,error}=await cliente.rpc('eh_administrador');
+
+if(!usuarioAtual || usuarioAtual.id!==idVerificado)return;
+
+if(error){
+status.textContent='Não foi possível verificar o acesso administrativo.';
+console.error('Erro administrativo:',error);
+return;
+}
+
+if(data===true){
+status.textContent='Acesso autorizado!';
+painel.hidden=false;
+}else{
+status.textContent='Esta conta não possui acesso administrativo.';
+}
+}catch(erro){
+status.textContent='Erro ao verificar permissões. Tente novamente.';
+console.error(erro);
+}
+}
+
+async function entrar(){
+const email=document.getElementById('email').value.trim();
+const senha=document.getElementById('senha').value;
+
+mostrarMensagem('Entrando...');
+
+const {error}=await cliente.auth.signInWithPassword({
+email,password:senha
 });
 
-carregarCarteira();
+if(error)mostrarMensagem('Erro ao entrar: '+error.message);
+}
+
+async function cadastrar(){
+const email=document.getElementById('email').value.trim();
+const senha=document.getElementById('senha').value;
+
+if(senha.length<6){
+mostrarMensagem('A senha precisa ter pelo menos 6 caracteres.');
+return;
+}
+
+mostrarMensagem('Criando sua conta...');
+
+const {data,error}=await cliente.auth.signUp({
+email,password:senha
+});
+
+if(error){
+mostrarMensagem('Erro ao cadastrar: '+error.message);
+return;
+}
+
+if(!data.session){
+mostrarMensagem('Cadastro iniciado! Confira seu e-mail para confirmar a conta.');
+}else{
+mostrarMensagem('Conta criada com sucesso!');
+}
+}
+
+document.getElementById('formConta').addEventListener('submit',async function(event){
+event.preventDefault();
+await entrar();
+});
+
+document.getElementById('btnCadastrar').addEventListener('click',cadastrar);
+
+document.getElementById('btnSair').addEventListener('click',async function(){
+const {error}=await cliente.auth.signOut();
+
+if(error){
+mostrarMensagem('Erro ao sair: '+error.message);
+}else{
+mostrarMensagem('Você saiu da sua conta.');
+}
+});
+
+cliente.auth.onAuthStateChange((evento,sessao)=>{
+usuarioAtual=sessao?sessao.user:null;
 atualizarConta();
+carregarCarteira();
+
+if(evento==='SIGNED_IN')mostrarMensagem('Você entrou com sucesso!');
+if(evento==='SIGNED_OUT')mostrarMensagem('Você saiu da sua conta.');
+
+setTimeout(()=>{
+verificarAdministrador();
+},0);
+});
+
+async function iniciar(){
+const {data,error}=await cliente.auth.getSession();
+
+if(error){
+mostrarMensagem('Erro ao carregar sessão.');
+return;
+}
+
+usuarioAtual=data.session?data.session.user:null;
+atualizarConta();
+carregarCarteira();
+await verificarAdministrador();
+}
+
+iniciar();
 </script>
 
 </body>
