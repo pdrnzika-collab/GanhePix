@@ -5,10 +5,11 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>GanhePix</title>
+
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#0c1220;color:white;font-family:Arial,sans-serif}
-header{padding:25px 20px;background:#121c30;display:flex;justify-content:space-between;align-items:center;gap:10px}
+header{padding:25px 20px;background:#121c30;display:flex;justify-content:space-between;align-items:center}
 .logo{font-size:25px;font-weight:bold;color:#37e6a0}
 main{max-width:650px;margin:auto;padding:22px}
 .card{background:#17243a;padding:22px;border-radius:18px;margin-bottom:18px}
@@ -38,6 +39,7 @@ main{padding:14px}
 }
 </style>
 </head>
+
 <body>
 
 <header>
@@ -53,7 +55,7 @@ main{padding:14px}
 
 <form id="formConta">
 <input type="email" id="email" placeholder="Seu e-mail" autocomplete="email" required>
-<input type="password" id="senha" placeholder="Sua senha (mínimo 6 caracteres)" autocomplete="current-password" minlength="6" required>
+<input type="password" id="senha" placeholder="Sua senha" minlength="6" required>
 <button type="submit">Entrar</button>
 <button type="button" id="btnCadastrar">Criar conta</button>
 </form>
@@ -70,22 +72,11 @@ main{padding:14px}
 
 <div class="card">
 <h2>🎯 Ganhe recompensas</h2>
-<p>Complete tarefas de demonstração e acumule valores fictícios.</p>
-
-<div class="task">
-<div><b>Conhecer uma oferta</b><br><small>Recompensa: R$ 0,50</small></div>
-<button onclick="ganhar(0.50,'Conhecer uma oferta')">Participar</button>
+<p>Confira as tarefas disponíveis na plataforma.</p>
+<div id="listaTarefasUsuario">
+<small>Entre na sua conta para consultar as tarefas.</small>
 </div>
-
-<div class="task">
-<div><b>Assistir conteúdo demonstrativo</b><br><small>Recompensa: R$ 1,00</small></div>
-<button onclick="ganhar(1.00,'Assistir conteúdo')">Participar</button>
-</div>
-
-<div class="task">
-<div><b>Responder pesquisa de teste</b><br><small>Recompensa: R$ 0,25</small></div>
-<button onclick="ganhar(0.25,'Pesquisa de teste')">Participar</button>
-</div>
+<p><small>As recompensas ainda são demonstrativas e dependem de validação. Clicar em uma tarefa não gera crédito automático.</small></p>
 </div>
 
 <div class="card">
@@ -105,6 +96,7 @@ main{padding:14px}
 
 <div id="painelAdmin" hidden>
 <div class="admin-tag">✓ Administrador autorizado</div>
+
 <h3>Painel de controle</h3>
 <p>Bem-vindo à administração do GanhePix.</p>
 
@@ -137,6 +129,7 @@ main{padding:14px}
 <p id="mensagemTarefas" aria-live="polite"></p>
 
 <hr>
+
 <h3>📋 Tarefas cadastradas</h3>
 <button type="button" id="btnAtualizarTarefas">Atualizar lista</button>
 <div id="listaTarefas"><small>Carregando tarefas...</small></div>
@@ -149,6 +142,7 @@ main{padding:14px}
 <div class="task">
 <div><b>Controle de pagamentos</b><br><small>Próxima etapa de desenvolvimento</small></div>
 </div>
+
 </div>
 </div>
 
@@ -224,13 +218,6 @@ area.appendChild(p);
 });
 }
 
-function ganhar(valor,nome){
-saldo+=valor;
-historico.unshift(nome+' — '+moeda(valor));
-salvarCarteira();
-atualizarTela();
-}
-
 function mostrarMensagem(texto){
 document.getElementById('mensagem').textContent=texto;
 }
@@ -238,17 +225,89 @@ document.getElementById('mensagem').textContent=texto;
 function atualizarConta(){
 const formulario=document.getElementById('formConta');
 const botaoSair=document.getElementById('btnSair');
-const usuario=document.getElementById('usuario');
 
 if(usuarioAtual){
-usuario.textContent='Conectado: '+usuarioAtual.email;
+document.getElementById('usuario').textContent='Conectado: '+usuarioAtual.email;
 formulario.hidden=true;
 botaoSair.hidden=false;
 }else{
-usuario.textContent='Você ainda não entrou.';
+document.getElementById('usuario').textContent='Você ainda não entrou.';
 formulario.hidden=false;
 botaoSair.hidden=true;
 }
+}
+
+function mostrarTarefasVazias(texto){
+document.getElementById('listaTarefasUsuario').textContent=texto;
+}
+
+async function carregarTarefasUsuario(){
+const lista=document.getElementById('listaTarefasUsuario');
+
+if(!usuarioAtual){
+mostrarTarefasVazias('Entre na sua conta para consultar as tarefas.');
+return;
+}
+
+lista.textContent='Carregando tarefas...';
+
+const {data,error}=await cliente
+.from('tarefas')
+.select('id,titulo,descricao,categoria,recompensa_centavos,url_destino,ativa')
+.eq('ativa',true)
+.order('criado_em',{ascending:false});
+
+if(error){
+lista.textContent='Não foi possível carregar as tarefas: '+error.message;
+console.error(error);
+return;
+}
+
+lista.innerHTML='';
+
+if(!data || data.length===0){
+lista.innerHTML='<small>Nenhuma tarefa ativa disponível no momento.</small>';
+return;
+}
+
+data.forEach(tarefa=>{
+const card=document.createElement('div');
+card.className='task';
+
+const informacao=document.createElement('div');
+
+const titulo=document.createElement('b');
+titulo.textContent=tarefa.titulo||'Tarefa sem título';
+
+const descricao=document.createElement('p');
+descricao.textContent=tarefa.descricao||'Consulte os detalhes desta tarefa.';
+
+const recompensa=document.createElement('small');
+recompensa.textContent='Recompensa: '+moeda(Number(tarefa.recompensa_centavos||0)/100);
+
+informacao.append(titulo,descricao,recompensa);
+
+const botao=document.createElement('button');
+botao.textContent='Participar';
+
+if(tarefa.url_destino){
+botao.addEventListener('click',()=>{
+try{
+const url=new URL(tarefa.url_destino);
+if(!['https:','http:'].includes(url.protocol))throw new Error();
+window.open(url.href,'_blank','noopener,noreferrer');
+}catch{
+alert('O link desta tarefa é inválido.');
+}
+});
+}else{
+botao.disabled=true;
+botao.textContent='Sem link';
+}
+
+card.append(informacao,botao);
+lista.appendChild(card);
+});
 }
 
 async function verificarAdministrador(){
@@ -274,7 +333,7 @@ if(!usuarioAtual || usuarioAtual.id!==idVerificado)return;
 
 if(error){
 status.textContent='Não foi possível verificar o acesso administrativo.';
-console.error('Erro administrativo:',error);
+console.error(error);
 return;
 }
 
@@ -322,16 +381,16 @@ const card=document.createElement('div');
 card.className='admin-tarefa';
 
 const nome=document.createElement('b');
-nome.textContent=tarefa['título']||'Sem título';
+nome.textContent=tarefa.titulo||'Sem título';
 
 const descricao=document.createElement('p');
-descricao.textContent=tarefa['descrição']||'Sem descrição';
+descricao.textContent=tarefa.descricao||'Sem descrição';
 
 const detalhes=document.createElement('small');
 detalhes.textContent=
-'Categoria: '+(tarefa['categoria']||'Não informada')+
-' | Recompensa: '+moeda(Number(tarefa['recompensa_centavos']||0)/100)+
-' | '+(tarefa['ativa']?'Ativa':'Inativa');
+'Categoria: '+(tarefa.categoria||'Não informada')+
+' | Recompensa: '+moeda(Number(tarefa.recompensa_centavos||0)/100)+
+' | '+(tarefa.ativa?'Ativa':'Inativa');
 
 card.append(nome,descricao,detalhes);
 
@@ -344,7 +403,7 @@ editar.addEventListener('click',()=>editarTarefa(tarefa));
 
 const ativar=document.createElement('button');
 ativar.className='btn-secundario';
-ativar.textContent=tarefa['ativa']?'Desativar':'Ativar';
+ativar.textContent=tarefa.ativa?'Desativar':'Ativar';
 ativar.addEventListener('click',()=>alternarTarefa(tarefa));
 
 const excluir=document.createElement('button');
@@ -367,11 +426,11 @@ document.getElementById('btnCancelarEdicao').hidden=true;
 
 function editarTarefa(tarefa){
 document.getElementById('tarefaId').value=tarefa.id;
-document.getElementById('tituloTarefa').value=tarefa['título']||'';
-document.getElementById('descricaoTarefa').value=tarefa['descrição']||'';
-document.getElementById('categoriaTarefa').value=tarefa['categoria']||'';
-document.getElementById('recompensaTarefa').value=(Number(tarefa['recompensa_centavos']||0)/100).toFixed(2);
-document.getElementById('linkTarefa').value=tarefa['URL_destino']||'';
+document.getElementById('tituloTarefa').value=tarefa.titulo||'';
+document.getElementById('descricaoTarefa').value=tarefa.descricao||'';
+document.getElementById('categoriaTarefa').value=tarefa.categoria||'';
+document.getElementById('recompensaTarefa').value=(Number(tarefa.recompensa_centavos||0)/100).toFixed(2);
+document.getElementById('linkTarefa').value=tarefa.url_destino||'';
 document.getElementById('btnSalvarTarefa').textContent='Salvar alterações';
 document.getElementById('btnCancelarEdicao').hidden=false;
 document.getElementById('tituloTarefa').scrollIntoView({behavior:'smooth',block:'center'});
@@ -408,11 +467,11 @@ return;
 }
 
 const registro={
-'título':titulo,
-'descrição':descricao||null,
-'categoria':categoria||null,
-'recompensa_centavos':Math.round(valor*100),
-'URL_destino':link||null
+titulo:titulo,
+descricao:descricao||null,
+categoria:categoria||null,
+recompensa_centavos:Math.round(valor*100),
+url_destino:link||null
 };
 
 const mensagem=document.getElementById('mensagemTarefas');
@@ -430,7 +489,7 @@ resultado=await cliente
 .update(registro)
 .eq('id',id);
 }else{
-registro['ativa']=true;
+registro.ativa=true;
 resultado=await cliente
 .from('tarefas')
 .insert(registro);
@@ -439,8 +498,10 @@ resultado=await cliente
 if(resultado.error)throw resultado.error;
 
 mensagem.textContent=id?'Tarefa atualizada com sucesso!':'Tarefa cadastrada com sucesso!';
+
 limparFormularioTarefa();
 await carregarTarefas();
+await carregarTarefasUsuario();
 
 }catch(erro){
 mensagem.textContent='Não foi possível salvar: '+erro.message;
@@ -455,7 +516,7 @@ if(!administradorAutorizado)return;
 
 const {error}=await cliente
 .from('tarefas')
-.update({'ativa':!tarefa['ativa']})
+.update({ativa:!tarefa.ativa})
 .eq('id',tarefa.id);
 
 if(error){
@@ -466,6 +527,7 @@ return;
 
 document.getElementById('mensagemTarefas').textContent='Status da tarefa atualizado!';
 await carregarTarefas();
+await carregarTarefasUsuario();
 }
 
 async function excluirTarefa(id){
@@ -486,6 +548,7 @@ return;
 
 document.getElementById('mensagemTarefas').textContent='Tarefa excluída!';
 await carregarTarefas();
+await carregarTarefasUsuario();
 }
 
 async function entrar(){
@@ -528,14 +591,14 @@ mostrarMensagem('Conta criada com sucesso!');
 }
 }
 
-document.getElementById('formConta').addEventListener('submit',async function(event){
+document.getElementById('formConta').addEventListener('submit',async event=>{
 event.preventDefault();
 await entrar();
 });
 
 document.getElementById('btnCadastrar').addEventListener('click',cadastrar);
 
-document.getElementById('btnSair').addEventListener('click',async function(){
+document.getElementById('btnSair').addEventListener('click',async()=>{
 const {error}=await cliente.auth.signOut();
 
 if(error){
@@ -552,6 +615,7 @@ document.getElementById('btnAtualizarTarefas').addEventListener('click',carregar
 cliente.auth.onAuthStateChange((evento,sessao)=>{
 usuarioAtual=sessao?sessao.user:null;
 administradorAutorizado=false;
+
 atualizarConta();
 carregarCarteira();
 
@@ -560,6 +624,7 @@ if(evento==='SIGNED_OUT')mostrarMensagem('Você saiu da sua conta.');
 
 setTimeout(()=>{
 verificarAdministrador();
+carregarTarefasUsuario();
 },0);
 });
 
@@ -574,7 +639,9 @@ return;
 usuarioAtual=data.session?data.session.user:null;
 atualizarConta();
 carregarCarteira();
+
 await verificarAdministrador();
+await carregarTarefasUsuario();
 }
 
 iniciar();
